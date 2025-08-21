@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Absen bahana nada 2</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Tambahkan EmailJS SDK -->
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+    <style>
+        /* CSS yang sudah ada tetap dipertahankan */
+        :root {
+            --primary: #4361ee;
+            --secondary: #3f37c9;
+            --accent: #4895ef;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --success: #4cc9f0;
+            --danger: #f72585;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: var(--dark);
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 20px 0;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .date-display {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .search-box {
+            flex-grow: 1;
+            max-width: 400px;
+            position: relative;
+        }
+        
+        .search-box input {
+            width: 100%;
+            padding: 12px 20px;
+            padding-left: 45px;
+            border: 2px solid #ddd;
+            border-radius: 30px;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+        
+        .search-box input:focus {
+            border-color: var(--accent);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.2);
+        }
+        
+        .search-box i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #777;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 30px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: var(--secondary);
+            transform: translateY(-2px);
+        }
+        
+        .btn-success {
+            background-color: var(--success);
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background-color: #3aa8d8;
+            transform: translateY(-2px);
+        }
+        
+        .btn-danger {
+            background-color: var(--danger);
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background-color: #d61c6f;
+            transform: translateY(-2px);
+        }
+        
+        .attendance-table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.05);
+            margin-bottom: 30px;
+        }
+        
+        .attendance-table thead {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+        }
+        
+        .attendance-table th {
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+        }
+        
+        .attendance-table td {
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .attendance-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+        
+        .attendance-table tbody tr:hover {
+            background-color: #f8f9fa;
+        }
+        
+        .status {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        
+        .status-present {
+            background-color: #e6f7ee;
+            color: #00a854;
+        }
+        
+        .status-absent {
+            background-color: #fff1f0;
+            color: #f5222d;
+        }
+        
+        .status-late {
+            background-color: #fff7e6;
+            color: #fa8c16;
+        }
+        
+        .status-pending {
+            background-color: #f6f6f6;
+            color: #777;
+        }
+        
+        .radio-group {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .radio-option {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            cursor: pointer;
+        }
+        
+        .radio-option input {
+            cursor: pointer;
+        }
+        
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .page-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: white;
+            border: 1px solid #ddd;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .page-btn:hover {
+            background-color: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+        
+        .page-btn.active {
+            background-color: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-content {
+            background-color: white;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 500px;
+            padding: 30px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            animation: modalFadeIn 0.3s;
+        }
+        
+        @keyframes modalFadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .modal-header h2 {
+            color: var(--primary);
+        }
+        
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #777;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+        
+        .form-group input, 
+        .form-group textarea, 
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+        
+        .form-group input:focus, 
+        .form-group textarea:focus, 
+        .form-group select:focus {
+            border-color: var(--accent);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.2);
+        }
+        
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background-color: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.05);
+            text-align: center;
+        }
+        
+        .stat-card h3 {
+            color: #777;
+            font-size: 1rem;
+            margin-bottom: 10px;
+        }
+        
+        .stat-card p {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+        
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px;
+            color: #777;
+            font-size: 0.9rem;
+        }
+        
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        @media (max-width: 768px) {
+            .controls {
+                flex-direction: column;
+            }
+            
+            .search-box {
+                max-width: 100%;
+            }
+            
+            .action-buttons {
+                justify-content: flex-end;
+            }
+            
+            .attendance-table {
+                font-size: 0.9rem;
+            }
+            
+            .attendance-table th, 
+            .attendance-table td {
+                padding: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Absen bahana nada 2</h1>
+            <div class="date-display" id="currentDate"></div>
+        </header>
+        
+        <div class="stats-container">
+            <div class="stat-card">
+                <h3>Total Siswa</h3>
+                <p id="totalStudents">0</p>
+            </div>
+            <div class="stat-card">
+                <h3>Hadir Hari Ini</h3>
+                <p id="presentToday">0</p>
+            </div>
+            <div class="stat-card">
+                <h3>Tidak Hadir</h3>
+                <p id="absentToday">0</p>
+            </div>
+            <div class="stat-card">
+                <h3>Terlambat</h3>
+                <p id="lateToday">0</p>
+            </div>
+        </div>
+        
+        <div class="controls">
+            <div class="search-box">
+                <i class="fas fa-search"></i>
+                <input type="text" id="searchInput" placeholder="Cari siswa...">
+            </div>
+            <div class="action-buttons">
+                <button class="btn btn-primary" id="exportBtn">
+                    <i class="fas fa-file-export"></i> Ekspor
+                </button>
+                <button class="btn btn-success" id="sendEmailBtn">
+                    <i class="fas fa-paper-plane"></i> Kirim Email
+                </button>
+            </div>
+        </div>
+        
+        <div class="table-responsive">
+            <table class="attendance-table">
+                <thead>
+                    <tr>
+                        <th>No</th>
+                        <th>Nama Siswa</th>
+                        <th>Kelas</th>
+                        <th>Status</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody id="studentTableBody">
+                    <!-- Data siswa akan dimuat di sini -->
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="pagination" id="pagination">
+            <!-- Pagination akan dimuat di sini -->
+        </div>
+        
+        <div class="footer">
+            &copy; 2023 Sistem Absensi Sekolah | Dibuat dengan ❤️ oleh BayuDigital
+        </div>
+    </div>
+    
+    <!-- Modal untuk mengubah status -->
+    <div class="modal" id="statusModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Ubah Status Kehadiran</h2>
+                <button class="close-btn" id="closeModal">&times;</button>
+            </div>
+            <div class="form-group">
+                <label for="studentName">Nama Siswa</label>
+                <input type="text" id="studentName">
+            </div>
+            <div class="form-group">
+                <label for="studentClass">Kelas</label>
+                <input type="text" id="studentClass">
+            </div>
+            <div class="form-group">
+                <label>Status Kehadiran</label>
+                <div class="radio-group">
+                    <label class="radio-option">
+                        <input type="radio" name="attendanceStatus" value="present" checked> 
+                        <span class="status status-present">Hadir</span>
+                    </label>
+                    <label class="radio-option">
+                        <input type="radio" name="attendanceStatus" value="late"> 
+                        <span class="status status-late">Terlambat</span>
+                    </label>
+                    <label class="radio-option">
+                        <input type="radio" name="attendanceStatus" value="absent"> 
+                        <span class="status status-absent">Tidak Hadir</span>
+                    </label>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="notes">Catatan</label>
+                <textarea id="notes" rows="3" placeholder="Opsional"></textarea>
+            </div>
+            <button class="btn btn-primary" id="saveStatusBtn">Simpan Perubahan</button>
+        </div>
+    </div>
+    
+    <!-- Modal untuk mengirim email -->
+    <div class="modal" id="emailModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Kirim Laporan ke Email</h2>
+                <button class="close-btn" id="closeEmailModal">&times;</button>
+            </div>
+            <div class="form-group">
+                <label for="recipientEmail">Email Tujuan</label>
+                <input type="email" id="recipientEmail" value="bayuraya711@gmail.com" required>
+            </div>
+            <div class="form-group">
+                <label for="emailSubject">Subjek Email</label>
+                <input type="text" id="emailSubject" placeholder="Laporan Absensi Siswa" required>
+            </div>
+            <div class="form-group">
+                <label for="emailMessage">Pesan Tambahan</label>
+                <textarea id="emailMessage" rows="3" placeholder="pesan tembahan isi dengan penjelasan/alasan murid kenapa gak berangkat, dan keterangan ijin sakit"></textarea>
+            </div>
+            <button class="btn btn-success" id="confirmSendEmailBtn">
+                <i class="fas fa-paper-plane"></i> Kirim Email
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Inisialisasi EmailJS
+        // Ganti dengan Public Key Anda dari EmailJS
+        emailjs.init("9SOLxNmScs5M4Kan7"); // Anda perlu mendaftar di https://www.emailjs.com dan mendapatkan key
+        
+        // Data siswa (dalam aplikasi nyata, ini bisa dari database)
+        const students = [
+            { id: 1, name: "Ana husnah", class: "XI F-4", status: "pending" },
+            { id: 2, name: "Abdulah Fano", class: "XI F-8", status: "pending" },
+            { id: 3, name: "Citra Dewi", class: "XII IPA 1", status: "pending" },
+            { id: 4, name: "Dian Pratama", class: "XII IPA 1", status: "pending" },
+            { id: 5, name: "Eka Wijaya", class: "XII IPA 1", status: "pending" },
+            { id: 6, name: "Fajar Nugraha", class: "XII IPA 1", status: "pending" },
+            { id: 7, name: "Gita Sari", class: "XII IPA 1", status: "pending" },
+            { id: 8, name: "Hendra Kurniawan", class: "XII IPA 1", status: "pending" },
+            { id: 9, name: "Indah Permata", class: "XII IPA 1", status: "pending" },
+            { id: 10, name: "Bayu", class: "XI F-6", status: "pending" },
+            { id: 11, name: "Bayu", class: "XI F-3", status: "pending" },
+            { id: 12, name: "Cifa Oktafiyani", class: "XE-3", status: "pending" },
+            { id: 13, name: "fdf", class: "XII IPA 1", status: "pending" },
+            { id: 14, name: "Nanda Pratama", class: "XII IPA 1", status: "pending" },
+            { id: 15, name: "Oki Setiawan", class: "XII IPA 1", status: "pending" },
+            { id: 16, name: "Putri Ayu", class: "XII IPA 1", status: "pending" },
+            { id: 17, name: "Rudi Hartono", class: "XII IPA 1", status: "pending" },
+            { id: 18, name: "Siti Rahayu", class: "XII IPA 1", status: "pending" },
+            { id: 19, name: "Toni Gunawan", class: "XII IPA 1", status: "pending" },
+            { id: 20, name: "Umi Kulsum", class: "XII IPA 1", status: "pending" },
+            { id: 21, name: "Vina Melati", class: "XII IPA 1", status: "pending" },
+            { id: 22, name: "Wahyu Adi", class: "XII IPA 1", status: "pending" },
+            { id: 23, name: "Yuni Astuti", class: "XII IPA 1", status: "pending" },
+            { id: 24, name: "Zainal Abidin", class: "XII IPA 1", status: "pending" }
+        ];
+
+        // Variabel global
+        let currentPage = 1;
+        const rowsPerPage = 10;
+        let currentStudentId = null;
+        
+        // Fungsi untuk menampilkan tanggal saat ini
+        function displayCurrentDate() {
+            const now = new Date();
+            const options = { 
+                weekday: 'long', 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric' 
+            };
+            document.getElementById('currentDate').textContent = now.toLocaleDateString('id-ID', options);
+        }
+        
+        // Fungsi untuk mengupdate statistik
+        function updateStats() {
+            const totalStudents = students.length;
+            const presentToday = students.filter(s => s.status === 'present').length;
+            const absentToday = students.filter(s => s.status === 'absent').length;
+            const lateToday = students.filter(s => s.status === 'late').length;
+            
+            document.getElementById('totalStudents').textContent = totalStudents;
+            document.getElementById('presentToday').textContent = presentToday;
+            document.getElementById('absentToday').textContent = absentToday;
+            document.getElementById('lateToday').textContent = lateToday;
+        }
+        
+        // Fungsi untuk menampilkan siswa dalam tabel dengan pagination
+        function displayStudents(page = 1, searchQuery = '') {
+            currentPage = page;
+            const tableBody = document.getElementById('studentTableBody');
+            tableBody.innerHTML = '';
+            
+            // Filter siswa berdasarkan pencarian
+            let filteredStudents = [...students];
+            if (searchQuery) {
+                filteredStudents = students.filter(student => 
+                    student.name.toLowerCase().includes(searchQuery.toLowerCase()) || 
+                    student.class.toLowerCase().includes(searchQuery.toLowerCase())
+                );
+            }
+            
+            // Urutkan siswa berdasarkan nama A-Z
+            filteredStudents.sort((a, b) => a.name.localeCompare(b.name));
+            
+            // Hitung pagination
+            const totalPages = Math.ceil(filteredStudents.length / rowsPerPage);
+            const startIdx = (page - 1) * rowsPerPage;
+            const endIdx = startIdx + rowsPerPage;
+            const paginatedStudents = filteredStudents.slice(startIdx, endIdx);
+            
+            // Isi tabel
+            paginatedStudents.forEach((student, index) => {
+                const row = document.createElement('tr');
+                const statusClass = `status-${student.status}`;
+                const statusText = 
+                    student.status === 'present' ? 'Hadir' : 
+                    student.status === 'absent' ? 'Tidak Hadir' : 
+                    student.status === 'late' ? 'Terlambat' : 'Belum Diisi';
+                
+                row.innerHTML = `
+                    <td>${startIdx + index + 1}</td>
+                    <td>${student.name}</td>
+                    <td>${student.class}</td>
+                    <td><span class="status ${statusClass}">${statusText}</span></td>
+                    <td>
+                        <button class="btn btn-primary btn-sm edit-btn" data-id="${student.id}">
+                            <i class="fas fa-edit"></i> Edit
+                        </button>
+                    </td>
+                `;
+                tableBody.appendChild(row);
+            });
+            
+            // Buat pagination
+            renderPagination(filteredStudents.length);
+            
+            // Tambahkan event listener ke tombol edit
+            document.querySelectorAll('.edit-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const studentId = parseInt(this.getAttribute('data-id'));
+                    openStatusModal(studentId);
+                });
+            });
+            
+            // Update statistik
+            updateStats();
+        }
+        
+        // Fungsi untuk membuat pagination
+        function renderPagination(totalItems) {
+            const totalPages = Math.ceil(totalItems / rowsPerPage);
+            const paginationContainer = document.getElementById('pagination');
+            paginationContainer.innerHTML = '';
+            
+            if (totalPages <= 1) return;
+            
+            // Tombol Previous
+            const prevBtn = document.createElement('div');
+            prevBtn.className = `page-btn ${currentPage === 1 ? 'disabled' : ''}`;
+            prevBtn.innerHTML = '<i class="fas fa-chevron-left"></i>';
+            prevBtn.addEventListener('click', () => {
+                if (currentPage > 1) {
+                    displayStudents(currentPage - 1, document.getElementById('searchInput').value);
+                }
+            });
+            paginationContainer.appendChild(prevBtn);
+            
+            // Tombol nomor halaman
+            for (let i = 1; i <= totalPages; i++) {
+                const pageBtn = document.createElement('div');
+                pageBtn.className = `page-btn ${i === currentPage ? 'active' : ''}`;
+                pageBtn.textContent = i;
+                pageBtn.addEventListener('click', () => {
+                    displayStudents(i, document.getElementById('searchInput').value);
+                });
+                paginationContainer.appendChild(pageBtn);
+            }
+            
+            // Tombol Next
+            const nextBtn = document.createElement('div');
+            nextBtn.className = `page-btn ${currentPage === totalPages ? 'disabled' : ''}`;
+            nextBtn.innerHTML = '<i class="fas fa-chevron-right"></i>';
+            nextBtn.addEventListener('click', () => {
+                if (currentPage < totalPages) {
+                    displayStudents(currentPage + 1, document.getElementById('searchInput').value);
+                }
+            });
+            paginationContainer.appendChild(nextBtn);
+        }
+        
+        // Fungsi untuk membuka modal status
+        function openStatusModal(studentId) {
+            currentStudentId = studentId;
+            const student = students.find(s => s.id === studentId);
+            const modal = document.getElementById('statusModal');
+            
+            document.getElementById('studentName').value = student.name;
+            document.getElementById('studentClass').value = student.class;
+            
+            // Set radio button sesuai status saat ini
+            if (student.status !== 'pending') {
+                document.querySelector(`input[name="attendanceStatus"][value="${student.status}"]`).checked = true;
+            } else {
+                document.querySelector('input[name="attendanceStatus"][value="present"]').checked = true;
+            }
+            
+            // Set catatan jika ada
+            document.getElementById('notes').value = student.notes || '';
+            
+            modal.style.display = 'flex';
+        }
+        
+        // Fungsi untuk menutup modal status
+        function closeStatusModal() {
+            document.getElementById('statusModal').style.display = 'none';
+        }
+        
+        // Fungsi untuk menyimpan status kehadiran
+        function saveAttendanceStatus() {
+            const name = document.getElementById('studentName').value;
+            const studentClass = document.getElementById('studentClass').value;
+            const status = document.querySelector('input[name="attendanceStatus"]:checked').value;
+            const notes = document.getElementById('notes').value;
+            
+            // Update data siswa
+            const studentIndex = students.findIndex(s => s.id === currentStudentId);
+            if (studentIndex !== -1) {
+                students[studentIndex].name = name;
+                students[studentIndex].class = studentClass;
+                students[studentIndex].status = status;
+                students[studentIndex].notes = notes;
+            }
+            
+            // Refresh tampilan
+            displayStudents(currentPage, document.getElementById('searchInput').value);
+            closeStatusModal();
+            
+            // Reset form
+            document.getElementById('notes').value = '';
+        }
+        
+        // Fungsi untuk mengekspor data ke CSV
+        function exportToCSV() {
+            // Filter hanya siswa yang sudah diisi statusnya
+            const filteredStudents = students.filter(s => s.status !== 'pending');
+            
+            if (filteredStudents.length === 0) {
+                alert('Tidak ada data absensi untuk diekspor!');
+                return;
+            }
+            
+            // Buat header CSV
+            let csv = 'No,Nama,Kelas,Status,Catatan\n';
+            
+            // Tambahkan data siswa
+            filteredStudents.sort((a, b) => a.name.localeCompare(b.name)).forEach((student, index) => {
+                const statusText = 
+                    student.status === 'present' ? 'Hadir' : 
+                    student.status === 'absent' ? 'Tidak Hadir' : 'Terlambat';
+                
+                csv += `${index + 1},"${student.name}","${student.class}","${statusText}","${student.notes || '-'}"\n`;
+            });
+            
+            // Buat blob dan download
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.setAttribute('download', `absensi_siswa_${new Date().toISOString().slice(0,10)}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+        
+        // Fungsi untuk membuka modal email
+        function openEmailModal() {
+            // Filter hanya siswa yang sudah diisi statusnya
+            const filteredStudents = students.filter(s => s.status !== 'pending');
+            
+            if (filteredStudents.length === 0) {
+                alert('Tidak ada data absensi untuk dikirim!');
+                return;
+            }
+            
+            const modal = document.getElementById('emailModal');
+            modal.style.display = 'flex';
+            
+            // Set nilai default untuk subjek email
+            const now = new Date();
+            const dateStr = now.toLocaleDateString('id-ID', { 
+                weekday: 'long', 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric' 
+            });
+            document.getElementById('emailSubject').value = `Laporan Absensi Siswa - ${dateStr}`;
+        }
+        
+        // Fungsi untuk menutup modal email
+        function closeEmailModal() {
+            document.getElementById('emailModal').style.display = 'none';
+        }
+        
+        // Fungsi untuk mengirim data absensi ke email menggunakan EmailJS
+        function sendAttendanceEmail() {
+            const recipientEmail = document.getElementById('recipientEmail').value;
+            const emailSubject = document.getElementById('emailSubject').value;
+            const emailMessage = document.getElementById('emailMessage').value;
+            
+            if (!recipientEmail) {
+                alert('Silakan masukkan alamat email tujuan!');
+                return;
+            }
+            
+            // Filter hanya siswa yang sudah diisi statusnya dan urutkan A-Z
+            const filteredStudents = students
+                .filter(s => s.status !== 'pending')
+                .sort((a, b) => a.name.localeCompare(b.name));
+            
+            // Buat isi email
+            let emailBody = emailMessage ? `${emailMessage}\n\n` : '';
+            emailBody += 'Daftar Absensi Siswa:\n\n';
+            
+            filteredStudents.forEach((student, index) => {
+                const statusText = 
+                    student.status === 'present' ? 'Hadir' : 
+                    student.status === 'absent' ? 'Tidak Hadir' : 'Terlambat';
+                
+                emailBody += `${index + 1}. ${student.name} (${student.class}) - ${statusText}`;
+                if (student.notes) {
+                    emailBody += ` - Catatan: ${student.notes}`;
+                }
+                emailBody += '\n';
+            });
+            
+            // Statistik
+            const presentCount = filteredStudents.filter(s => s.status === 'present').length;
+            const absentCount = filteredStudents.filter(s => s.status === 'absent').length;
+            const lateCount = filteredStudents.filter(s => s.status === 'late').length;
+            
+            emailBody += `\nRekapitulasi:\n`;
+            emailBody += `- Hadir: ${presentCount} siswa\n`;
+            emailBody += `- Terlambat: ${lateCount} siswa\n`;
+            emailBody += `- Tidak Hadir: ${absentCount} siswa\n`;
+            emailBody += `- Total: ${filteredStudents.length} siswa\n\n`;
+            
+            // Tampilkan loading state
+            const sendBtn = document.getElementById('confirmSendEmailBtn');
+            const originalText = sendBtn.innerHTML;
+            sendBtn.innerHTML = '<div class="loading"></div> Mengirim...';
+            sendBtn.disabled = true;
+            
+            // Kirim email menggunakan EmailJS
+            const templateParams = {
+                to_email: recipientEmail,
+                subject: emailSubject,
+                message: emailBody,
+                from_name: "Sistem Absensi Bahana Nada 2",
+                to_name: "Admin"
+            };
+            
+            // Ganti dengan Service ID dan Template ID Anda dari EmailJS
+            emailjs.send('service_aqenurk', 'template_3f1k9rr', templateParams)
+                .then(function(response) {
+                    alert('Laporan absensi berhasil dikirim ke ' + recipientEmail);
+                    closeEmailModal();
+                }, function(error) {
+                    alert('Maaf, terjadi kesalahan saat mengirim email. Silakan coba lagi atau ekspor laporan dan kirim secara manual.');
+                    console.error('EmailJS Error:', error);
+                })
+                .finally(function() {
+                    // Kembalikan tombol ke state semula
+                    sendBtn.innerHTML = originalText;
+                    sendBtn.disabled = false;
+                });
+        }
+        
+        // Inisialisasi aplikasi saat halaman dimuat
+        document.addEventListener('DOMContentLoaded', function() {
+            displayCurrentDate();
+            displayStudents();
+            
+            // Event listener untuk pencarian
+            document.getElementById('searchInput').addEventListener('input', function() {
+                displayStudents(1, this.value);
+            });
+            
+            // Event listener untuk modal status
+            document.getElementById('closeModal').addEventListener('click', closeStatusModal);
+            document.getElementById('saveStatusBtn').addEventListener('click', saveAttendanceStatus);
+            
+            // Event listener untuk ekspor CSV
+            document.getElementById('exportBtn').addEventListener('click', exportToCSV);
+            
+            // Event listener untuk email modal
+            document.getElementById('sendEmailBtn').addEventListener('click', openEmailModal);
+            document.getElementById('closeEmailModal').addEventListener('click', closeEmailModal);
+            document.getElementById('confirmSendEmailBtn').addEventListener('click', sendAttendanceEmail);
+            
+            // Tutup modal saat klik di luar konten modal
+            window.addEventListener('click', function(event) {
+                if (event.target === document.getElementById('statusModal')) {
+                    closeStatusModal();
+                }
+                if (event.target === document.getElementById('emailModal')) {
+                    closeEmailModal();
+                }
+            });
+        });
+    </script>
+</body>
+  </html>
